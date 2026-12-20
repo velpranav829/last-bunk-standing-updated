@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: last-bunk-standing
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci && npm run build -- --webpack
+    startCommand: npm run db:push && npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.24.0
+      - key: GAME_ALLOWED_ORIGINS
+        value: capacitor://localhost,https://localhost,http://localhost
+      - key: DATABASE_URL
+        fromDatabase:
+          name: last-bunk-standing-db
+          property: connectionString
+
+databases:
+  - name: last-bunk-standing-db
+    databaseName: lastbunkstanding
+    user: lastbunkstanding
+    plan: free
+    region: singapore
+    postgresMajorVersion: "18"
